@@ -1,0 +1,96 @@
+seed: 42
+
+dataset:
+  path: data/WFDB
+  record_list: null          # null => auto-discover all .hea files under path
+  ecg_channel_names: ["ECG"]
+  pcg_channel_names: ["PCG", "PCG1", "PCG2"]
+  metadata_csv: data/ECGPCGSpreadsheet.csv
+  label_mode: binary          # binary (Rest/Exercise) | multiclass (rest/walk/bike/treadmill_bruce)
+
+preprocessing:
+  filter_type: bessel        # bessel | butterworth | chebyshev1 | elliptic | fir
+  order: 2
+  notch_freq: 50.0
+  notch_q: 30.0
+  target_fs_ecg: 500
+  target_fs_pcg: 1000
+  normalization: zscore      # zscore | minmax | robust | decimal
+
+ecg:
+  lowcut: 0.5
+  highcut: 40.0
+
+pcg:
+  lowcut: 20.0
+  highcut: 400.0
+
+quality:
+  flat_std_threshold: 1.0e-6
+  clip_ratio_threshold: 0.02
+  min_variance: 1.0e-8
+  noise_snr_db_threshold: -5.0
+
+window:
+  seconds: 5
+  overlap: 0.5
+  reject_noisy: true
+  reject_clipped: true
+  reject_low_variance: true
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  subject_wise: true
+
+hdf5:
+  output_path: outputs/ephnogram_dataset.h5
+  compression: gzip
+  compression_opts: 4
+
+augmentation:
+  enable: true
+  gaussian_noise_std: 0.01
+  max_shift_ratio: 0.1
+  amplitude_scale_range: [0.9, 1.1]
+  time_stretch_range: [0.95, 1.05]
+  random_crop_ratio: 0.9
+  mixup_alpha: 0.2
+  use_smote: false           # applied only on extracted features, train split only
+
+model:
+  name: LMFCNet
+  num_classes: 2               # 2 for label_mode=binary, 4 for label_mode=multiclass
+  base_channels: 24
+  depth: 4
+  attention_dim: 48
+  dropout: 0.25
+  multiscale_kernels: [3, 7, 15]
+
+training:
+  batch_size: 32
+  epochs: 100
+  learning_rate: 0.001
+  weight_decay: 1.0e-4
+  optimizer: adamw
+  scheduler: cosine
+  loss: cross_entropy         # cross_entropy | label_smoothing | focal
+  label_smoothing: 0.1
+  focal_gamma: 2.0
+  early_stopping_patience: 15
+  num_workers: 2
+  device: auto                # auto | cpu | cuda
+  use_amp: true                # mixed-precision (fp16) training on CUDA — cuts GPU memory usage roughly in half
+  grad_clip_norm: 5.0           # max-norm gradient clipping (0 or null disables it)
+  pin_memory: true              # only applied when device is CUDA
+
+export:
+  onnx_path: outputs/lmfcnet.onnx
+  tflite_path: outputs/lmfcnet.tflite
+  tflite_int8_path: outputs/lmfcnet_int8.tflite
+  opset: 17
+
+reporting:
+  plots_dir: outputs/plots
+  excel_path: outputs/lmfcnet_report.xlsx

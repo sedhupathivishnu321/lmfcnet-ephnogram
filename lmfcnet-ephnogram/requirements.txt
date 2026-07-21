@@ -1,0 +1,28 @@
+# Requires Python >= 3.10 (this is a note, not a pip-installable line)
+
+# Core dependencies (required for preprocessing, training, evaluation, ONNX export)
+numpy>=1.26
+scipy>=1.11
+pandas>=2.1
+wfdb>=4.1
+h5py>=3.10
+scikit-learn>=1.4
+imbalanced-learn>=0.12
+matplotlib>=3.8
+PyYAML>=6.0
+
+torch>=2.2
+onnx>=1.15
+onnxscript>=0.1        # required by torch>=2.9's default ONNX exporter
+tqdm>=4.66              # live training-progress percentage bars
+openpyxl>=3.1           # Excel report generation (confusion matrix, MCC, F1 curve, efficiency)
+
+# --- Optional "export" extras -----------------------------------------
+# Only required for the ONNX -> TensorFlow Lite -> INT8 -> STM32 pipeline
+# (src/export/tflite_export.py). These are heavy packages; install them
+# only when you actually need on-device (CMSIS-NN / TFLite Micro) export:
+#
+#   pip install onnx2tf tensorflow --break-system-packages
+#
+# onnx2tf>=1.20
+# tensorflow>=2.16
